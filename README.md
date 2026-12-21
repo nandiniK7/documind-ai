@@ -2,7 +2,7 @@
 
 **Research with evidence.** A full-stack document intelligence workspace that ingests PDF, DOCX, TXT and Markdown, indexes passages, retrieves relevant text, and answers questions with source quotations and location citations.
 
-**Status:** working implementation; backend integration tests verified locally. Deployment and real-model evaluation are separate milestones. The default is extractive evidence retrieval, not an LLM-generated chatbot. Optional Ollama integration supports embeddings and generation when independently configured.
+**Status (21 December 2026):** working local implementation; 12 backend integration tests passed, optimized Next.js production build and TypeScript passed, and [GitHub Actions CI (backend and frontend)](https://github.com/nandiniK7/documind-ai/actions/runs/50743300423) passed. A separate Neon Free PostgreSQL database was provisioned; its connection and public deployment are not yet verified. No live demo URL claimed until end-to-end smoke tests pass. The default is extractive evidence retrieval, not an LLM-generated chatbot. Optional Ollama integration supports embeddings and generation when independently configured.
 
 ## Features
 
@@ -98,7 +98,7 @@ cd backend
 python -m unittest -v test_app
 cd ../frontend
 npm ci
-npm run build
+npm run build -- --webpack
 ```
 
 Tests cover scoped access, PDF page citations, DOCX sections, irrelevant question refusal, exact quotes, deleted-document history, logouts, invalid uploads, duplicate accounts, cross-origin protection and local generation fallback. The insights page reports actual citation coverage and refusal counts, **not ground-truth answer accuracy**.
