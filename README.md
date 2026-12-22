@@ -2,7 +2,9 @@
 
 **Research with evidence.** A full-stack document intelligence workspace that ingests PDF, DOCX, TXT and Markdown, indexes passages, retrieves relevant text, and answers questions with source quotations and location citations.
 
-**Status (21 December 2026):** working local implementation; 12 backend integration tests passed, optimized Next.js production build and TypeScript passed, and [GitHub Actions CI (backend and frontend)](https://github.com/nandiniK7/documind-ai/actions/runs/50743300423) passed. A separate Neon Free PostgreSQL database was provisioned; its connection and public deployment are not yet verified. No live demo URL claimed until end-to-end smoke tests pass. The default is extractive evidence retrieval, not an LLM-generated chatbot. Optional Ollama integration supports embeddings and generation when independently configured.
+**Live demo:** [documind-ai-ochre.vercel.app](https://documind-ai-ochre.vercel.app) · [API health](https://documind-ai-ochre.vercel.app/api/health)
+
+**Status (22 December 2026):** deployed and verified on Vercel Hobby with a dedicated Neon Free PostgreSQL + pgvector database. [12 backend integration tests, optimized Next.js build and TypeScript CI passed](https://github.com/nandiniK7/documind-ai/actions/runs/50743300423). Production smoke testing confirmed signup, sample document ingestion, passage citations, insufficient-evidence refusal, analytics, persistent history and document library across reload and sign-out/sign-in. The hosted default is extractive evidence retrieval, not an LLM-generated chatbot. Optional Ollama semantic embeddings and generation are implemented but not configured or validated with a real model.
 
 ## Features
 
@@ -83,11 +85,15 @@ Download models with Ollama before starting DocuMind. Re-ingest documents to pop
 
 ## Deployment (free-tier architecture)
 
-1. Create a **separate** Neon PostgreSQL database/project. Enable pgvector (the backend creates extension `vector` at startup).
-2. Deploy a Render free Python web service from the repository, root directory `backend`. Build: `pip install -r requirements.txt`. Start: `uvicorn app:app --host 0.0.0.0 --port $PORT`. Health: `/api/health`.
-3. Set Render's `DATABASE_URL` secret, `COOKIE_SECURE=true` and `FRONTEND_ORIGIN=https://YOUR-FRONTEND.vercel.app`. Use the generated frontend URL once available. Never commit the database connection string or passwords.
-4. Import the repo into Vercel, root directory `frontend`; add `API_BACKEND_URL=https://YOUR-API.onrender.com`, and deploy. The same-origin rewrite proxies API calls and HttpOnly cookies.
-5. Check health, signup, document upload, retrieval/citations, isolation, logout, and responsive UI on the actual deployment. Free Render services may cold-start. Keep model variables unset on the free hosted API unless a suitable model server is separately authorized.
+**Verified production:** [Vercel Services deployment](https://vercel.com/nandinikasiraju-5329s-projects/documind-ai/AJLo5PkfXoEBkVdn81Qy1EpdNcMc). The repository root `vercel.json` defines a Next.js frontend service and FastAPI service with same-origin `/api/*` routing. Vercel Services is currently Beta.
+
+1. Import this repository into Vercel from its root. Keep the two service roots and route definitions in `vercel.json`.
+2. Create a dedicated Neon Free PostgreSQL project and connect it to this Vercel project for Production. The Neon integration injects `DATABASE_URL` securely. The backend initializes the pgvector extension and tables.
+3. Set `COOKIE_SECURE=true` for HTTPS. Keep the database secret server-side only; never commit it. Do not point untrusted preview deployments at production data.
+4. Redeploy after environment changes. Check `/api/health` for `ok: true` and `storage: postgresql+pgvector`. The live production health check confirmed both on 22 December 2026.
+5. Create a synthetic account, ingest the sample, ask a grounded and unrelated question, check citations and insights, reload and sign out/in. These tests passed in production. Actual PDF/DOCX file parsing is covered by backend tests, not a live file upload test.
+
+An alternative split deployment may use Render for FastAPI and Vercel for Next.js with `API_BACKEND_URL` and `FRONTEND_ORIGIN`; it is not the verified hosted architecture. Keep model variables unset unless a suitable private model endpoint is independently configured. Free services may cold-start.
 
 Do not upload sensitive or regulated data to this portfolio deployment. Files are limited to 8 MB, 80 PDF pages and 300,000 extracted characters; OCR for scanned images and advanced production abuse mitigation are not implemented. Hosted platform request limits may be lower.
 
@@ -106,7 +112,8 @@ Tests cover scoped access, PDF page citations, DOCX sections, irrelevant questio
 ## Roadmap
 
 - **Implemented locally:** document workspace, persistent storage interface, extractive RAG, optional model interfaces, tests and deployment config.
-- **Verification pending:** actual PostgreSQL production connection, hosted end-to-end smoke, real-model embeddings/generation, benchmark on a labelled dataset.
+- **Verified in production:** Vercel frontend and API, Neon PostgreSQL/pgvector health, signup and sign-in, sample ingestion, grounded citations, refusal, insights, persistence and sign-out.
+- **Verification pending:** live actual PDF/DOCX file-upload smoke, real-model embeddings/generation, labelled retrieval benchmark, production security/load review.
 - **Future:** OCR for scanned PDFs, document previews, encrypted object storage, async indexing, validated multi-turn follow-ups, human-labelled recall@k and faithfulness evaluations.
 
 ## Learning outcomes
