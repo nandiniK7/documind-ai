@@ -1,5 +1,13 @@
 name: DocuMind CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_model:
+        description: 'Evaluate configured hosted AI (uses model quota)'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -15,6 +23,11 @@ jobs:
           python-version: '3.12'
       - run: pip install -r requirements.txt
       - run: python -m unittest -v test_app
+      - run: python evaluate.py --output evidence-evaluation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidence-evaluation
+          path: backend/evidence-evaluation.json
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -29,3 +42,27 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build -- --webpack
+
+  live-evaluation:
+    if: github.event_name == 'workflow_dispatch' && inputs.live_model
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: documind-live-evaluation
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python evaluate.py --url https://documind-ai-ochre.vercel.app --model --output live-evaluation.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-evaluation
+          path: backend/live-evaluation.json
+          if-no-files-found: ignore
